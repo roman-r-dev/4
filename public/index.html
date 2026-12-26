@@ -1,0 +1,458 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Автотехцентр — Онлайн-запись за 1 минуту</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+  <style>
+    html { scroll-behavior: smooth; }
+    :root { --primary:#ea580c; --primary-hover:#c2410c; --bg:#f8fafc; --surface:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --hero-bg:linear-gradient(135deg,#ffffff 0%,#fff7ed 100%); }
+    body.dark-theme { --bg:#09090b; --surface:#18181b; --text:#f8fafc; --muted:#94a3b8; --border:#27272a; --hero-bg:linear-gradient(135deg,#09090b 0%,#1c1917 100%); }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; transition:0.25s; }
+    .container { max-width:1140px; margin:0 auto; padding:0 20px; }
+    header { background:var(--surface); border-bottom:1px solid var(--border); padding:14px 0; position:sticky; top:0; z-index:30; }
+    .nav { display:flex; justify-content:space-between; align-items:center; }
+    .logo { font-weight:900; font-size:1.35rem; letter-spacing:0.5px; }
+    .logo span { color:var(--primary); }
+    .nav-links { display:flex; gap:14px; align-items:center; }
+    .nav-links a { color:var(--muted); text-decoration:none; font-size:0.92rem; font-weight:600; }
+    .nav-links a:hover { color:var(--primary); }
+    .btn { display:inline-block; background:var(--primary); color:#fff; padding:11px 22px; border-radius:8px; font-weight:700; text-decoration:none; border:none; cursor:pointer; font-size:0.95rem; transition:0.2s; }
+    .btn:hover { background:var(--primary-hover); }
+    .btn-ghost { background:var(--bg); border:1px solid var(--border); color:var(--text); padding:8px 14px; border-radius:8px; cursor:pointer; font-size:0.88rem; font-weight:600; }
+    .btn-ghost:hover { border-color:var(--primary); }
+    .hero { background:var(--hero-bg); padding:70px 0; border-bottom:1px solid var(--border); }
+    .hero-grid { display:grid; grid-template-columns:1.3fr 1fr; gap:36px; align-items:center; }
+    .badge { display:inline-block; background:#ffedd5; color:#c2410c; padding:5px 12px; border-radius:6px; font-size:0.8rem; font-weight:700; margin-bottom:14px; }
+    .hero h1 { font-size:clamp(2rem,4.2vw,3rem); line-height:1.15; margin-bottom:16px; }
+    .hero p { color:var(--muted); font-size:1.05rem; margin-bottom:24px; }
+    .card-box { background:var(--surface); border:1px solid var(--border); padding:24px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.04); }
+    .tracker-row { display:flex; gap:8px; margin-top:12px; }
+    .tracker-row input { flex:1; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); }
+    .tracker-res { margin-top:12px; font-size:0.9rem; }
+    section { padding:54px 0; }
+    h2 { font-size:1.85rem; text-align:center; margin-bottom:8px; }
+    .sub { text-align:center; color:var(--muted); margin-bottom:32px; }
+    .mileage-box { max-width:820px; margin:0 auto; }
+    .mileage-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+    .km-badge { font-size:1.5rem; font-weight:900; color:var(--primary); }
+    input[type="range"] { width:100%; accent-color:var(--primary); cursor:pointer; margin-bottom:18px; }
+    .rec-list { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+    .rec-tag { background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; padding:6px 12px; border-radius:6px; font-size:0.88rem; font-weight:600; }
+    .booking-grid { display:grid; grid-template-columns:1.3fr 1fr; gap:28px; }
+    .f-group { margin-bottom:14px; }
+    .f-group label { display:block; font-weight:700; font-size:0.88rem; margin-bottom:6px; }
+    .f-group input,.f-group select,textarea { width:100%; padding:11px; border:1px solid var(--border); border-radius:8px; font-size:0.95rem; background:var(--bg); color:var(--text); font-family:inherit; }
+    .check-box { display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border:1px solid var(--border); border-radius:8px; margin-bottom:8px; cursor:pointer; font-size:0.92rem; }
+    .check-box input { margin-right:10px; accent-color:var(--primary); width:16px; height:16px; }
+    .time-slots { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+    .slot { padding:9px; text-align:center; border:1px solid var(--border); border-radius:6px; cursor:pointer; font-weight:600; font-size:0.9rem; background:var(--bg); }
+    .slot.selected { background:var(--primary); color:#fff; border-color:var(--primary); }
+    .checkout-panel { background:var(--bg); border:1px solid var(--border); padding:24px; border-radius:12px; display:flex; flex-direction:column; justify-content:space-between; }
+    .big-price { font-size:2.2rem; font-weight:900; color:var(--primary); margin:4px 0 14px; }
+    .promo-row { display:flex; gap:8px; margin-bottom:10px; }
+    .consent-label { display:flex; align-items:flex-start; gap:8px; font-size:0.8rem; color:var(--muted); margin:12px 0; cursor:pointer; }
+    .consent-label input { margin-top:3px; accent-color:var(--primary); }
+    .consent-label a { color:var(--primary); text-decoration:underline; }
+    .masters-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:20px; }
+    .master-avatar { width:54px; height:54px; border-radius:50%; background:#ffedd5; color:var(--primary); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:1.2rem; margin-bottom:12px; }
+    .faq-item { background:var(--surface); border:1px solid var(--border); border-radius:10px; margin-bottom:10px; }
+    .faq-q { padding:16px 20px; font-weight:700; cursor:pointer; display:flex; justify-content:space-between; }
+    .faq-a { padding:0 20px 16px; color:var(--muted); font-size:0.92rem; display:none; }
+    .faq-item.open .faq-a { display:block; }
+    .rev-grid { display:grid; grid-template-columns:1.4fr 1fr; gap:28px; }
+    .rev-card { background:var(--surface); border:1px solid var(--border); padding:18px; border-radius:12px; margin-bottom:12px; }
+    .rev-head { display:flex; justify-content:space-between; font-weight:700; margin-bottom:6px; }
+    .modal-overlay { position:fixed; inset:0; background:rgba(15,23,42,0.65); backdrop-filter:blur(4px); display:none; align-items:center; justify-content:center; z-index:100; padding:20px; }
+    .modal-overlay.active { display:flex; }
+    .modal-win { background:var(--surface); border:1px solid var(--border); border-radius:16px; max-width:440px; width:100%; padding:28px; position:relative; box-shadow:0 20px 40px rgba(0,0,0,0.2); }
+    .modal-close { position:absolute; top:14px; right:16px; background:none; border:none; font-size:1.4rem; color:var(--muted); cursor:pointer; }
+    footer { background:var(--surface); border-top:1px solid var(--border); padding:50px 0 30px; margin-top:40px; }
+    .footer-grid { display:grid; grid-template-columns:1fr 1.4fr; gap:32px; align-items:center; }
+    @media (max-width:820px) { .hero-grid,.booking-grid,.rev-grid,.footer-grid { grid-template-columns:1fr; } .nav-links a.hide-m { display:none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo">АВТО<span>ТЕХЦЕНТР</span></div>
+      <div class="nav-links">
+        <a href="#mileage" class="hide-m">Подбор ТО</a>
+        <a href="#booking" class="hide-m">Калькулятор</a>
+        <a href="#masters" class="hide-m">Мастера</a>
+        <a href="#contacts" class="hide-m">Контакты</a>
+        <button class="btn-ghost" onclick="toggleTheme()">🌓 Тема</button>
+        <button class="btn-ghost" onclick="openModal('callbackModal')">📞 Звонок</button>
+        <a href="#booking" class="btn" style="padding:8px 16px;">Записаться</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="badge" id="promoBanner">Скидка 15% на первый визит по промокоду AVTO15</div>
+        <h1>Автосервис с онлайн-записью за 1 минуту</h1>
+        <p>Рассчитайте стоимость ТО по пробегу, выберите удобное время визита и отслеживайте статус ремонта автомобиля онлайн.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="#booking" class="btn">Рассчитать стоимость</a>
+          <button class="btn-ghost" style="padding:11px 20px;" onclick="openModal('callbackModal')">Заказать обратный звонок</button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <h3>🔍 Статус вашего автомобиля</h3>
+        <p style="font-size:0.85rem;color:var(--muted);">Введите номер заказ-наряда (например, <b>1</b> после записи):</p>
+        <div class="tracker-row">
+          <input type="number" id="trackId" placeholder="№ заказа">
+          <button class="btn" style="padding:10px 16px;" onclick="checkStatus()">Найти</button>
+        </div>
+        <div class="tracker-res" id="trackResult"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="mileage" class="container">
+    <h2>Умный подбор ТО по пробегу</h2>
+    <p class="sub">Передвиньте ползунок, чтобы узнать регламентные работы для вашего пробега</p>
+    <div class="card-box mileage-box">
+      <div class="mileage-top">
+        <span>Текущий пробег автомобиля:</span>
+        <span class="km-badge" id="kmDisplay">45 000 км</span>
+      </div>
+      <input type="range" id="kmSlider" min="15000" max="150000" step="15000" value="45000" oninput="updateMileage()">
+      <div class="rec-list" id="recList"></div>
+      <a href="#booking" class="btn" style="font-size:0.9rem;padding:9px 18px;">Перейти к расчёту стоимости ↓</a>
+    </div>
+  </section>
+
+  <section id="booking" class="container">
+    <h2>Калькулятор и онлайн-запись</h2>
+    <p class="sub">Выберите работы, примените промокод и забронируйте подъёмник</p>
+
+    <div class="card-box booking-grid">
+      <div>
+        <div class="f-group">
+          <label>Тип двигателя</label>
+          <select id="engineMult" onchange="calcAuto()">
+            <option value="1">Бензиновый атмосферный (×1.0)</option>
+            <option value="1.15">Турбированный / Дизель (×1.15)</option>
+            <option value="1.3">Премиум / V6–V8 (×1.3)</option>
+          </select>
+        </div>
+
+        <div class="f-group">
+          <label>Список работ</label>
+          <label class="check-box"><span><input type="checkbox" class="work-cb" value="1800" data-name="Замена масла и фильтров" onchange="calcAuto()" checked>Замена масла и фильтров</span><b>1 800 ₽</b></label>
+          <label class="check-box"><span><input type="checkbox" class="work-cb" value="1500" data-name="Компьютерная диагностика" onchange="calcAuto()">Компьютерная диагностика</span><b>1 500 ₽</b></label>
+          <label class="check-box"><span><input type="checkbox" class="work-cb" value="2200" data-name="Замена тормозных колодок" onchange="calcAuto()">Замена тормозных колодок</span><b>2 200 ₽</b></label>
+          <label class="check-box"><span><input type="checkbox" class="work-cb" value="2500" data-name="3D Развал-схождение" onchange="calcAuto()">3D Развал-схождение</span><b>2 500 ₽</b></label>
+          <label class="check-box"><span><input type="checkbox" class="work-cb" value="4500" data-name="Замена масла в АКПП" onchange="calcAuto()">Замена масла в АКПП</span><b>4 500 ₽</b></label>
+        </div>
+
+        <div class="f-group">
+          <label>Удобное время визита</label>
+          <div class="time-slots">
+            <div class="slot selected" onclick="pickTime(this)">09:30</div>
+            <div class="slot" onclick="pickTime(this)">11:00</div>
+            <div class="slot" onclick="pickTime(this)">12:30</div>
+            <div class="slot" onclick="pickTime(this)">14:00</div>
+            <div class="slot" onclick="pickTime(this)">15:30</div>
+            <div class="slot" onclick="pickTime(this)">17:00</div>
+            <div class="slot" onclick="pickTime(this)">18:30</div>
+            <div class="slot" onclick="pickTime(this)">20:00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="checkout-panel">
+        <div>
+          <span style="color:var(--muted);font-size:0.88rem;">Итоговая стоимость с учётом скидки:</span>
+          <div class="big-price" id="autoTotal">1 800 ₽</div>
+          <div class="promo-row">
+            <input type="text" id="promoInput" placeholder="Промокод (AVTO15)" style="padding:9px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);flex:1;">
+            <button type="button" class="btn-ghost" onclick="applyPromo()">Применить</button>
+          </div>
+          <div id="promoMsg" style="font-size:0.82rem;margin-bottom:10px;"></div>
+        </div>
+
+        <div>
+          <div class="f-group"><label>Дата визита</label><input type="date" id="visitDate"></div>
+          <div class="f-group"><label>Ваше имя</label><input type="text" id="clientName" placeholder="Дмитрий"></div>
+          <div class="f-group"><label>Автомобиль и госномер</label><input type="text" id="carInfo" placeholder="Toyota Camry В777ОР77"></div>
+          <label class="consent-label">
+            <input type="checkbox" id="autoConsent" checked>
+            <span>Согласен с <a href="#" onclick="event.preventDefault();openModal('policyModal')">политикой обработки персональных данных (152-ФЗ)</a></span>
+          </label>
+          <button type="button" class="btn" style="width:100%;" onclick="submitBooking()">Забронировать время</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="masters" class="container">
+    <h2>Команда и частые вопросы</h2>
+    <p class="sub">Сертифицированные специалисты со стажем от 8 лет</p>
+    <div class="masters-grid" style="margin-bottom:36px;">
+      <div class="card-box">
+        <div class="master-avatar">ДС</div>
+        <h3>Дмитрий Соколов</h3>
+        <p style="color:var(--primary);font-weight:700;font-size:0.88rem;margin-bottom:6px;">Мастер-приёмщик • Стаж 11 лет</p>
+        <p style="color:var(--muted);font-size:0.9rem;">Проводит первичную диагностику, согласовывает смету до начала работ и контролирует сроки выдачи.</p>
+      </div>
+      <div class="card-box">
+        <div class="master-avatar">СБ</div>
+        <h3>Сергей Белов</h3>
+        <p style="color:var(--primary);font-weight:700;font-size:0.88rem;margin-bottom:6px;">Моторист-диагност • Стаж 14 лет</p>
+        <p style="color:var(--muted);font-size:0.9rem;">Специализируется на компьютерной диагностике, ремонте ДВС и замене цепей/ремней ГРМ.</p>
+      </div>
+      <div class="card-box">
+        <div class="master-avatar">АК</div>
+        <h3>Андрей Крылов</h3>
+        <p style="color:var(--primary);font-weight:700;font-size:0.88rem;margin-bottom:6px;">Мастер ходовой части • Стаж 9 лет</p>
+        <p style="color:var(--muted);font-size:0.9rem;">Ремонт подвески, тормозных систем и точная настройка 3D сход-развала.</p>
+      </div>
+    </div>
+
+    <div style="max-width:820px;margin:0 auto;">
+      <div class="faq-item" onclick="this.classList.toggle('open')">
+        <div class="faq-q">Можно ли приехать со своими запчастями? <span>+</span></div>
+        <div class="faq-a">Да, вы можете привезти свои расходники или заказать оригинальные запчасти и проверенные аналоги прямо с нашего склада без наценки.</div>
+      </div>
+      <div class="faq-item" onclick="this.classList.toggle('open')">
+        <div class="faq-q">Даёте ли вы гарантию на выполненные работы? <span>+</span></div>
+        <div class="faq-a">Мы предоставляем официальный заказ-наряд и гарантию 12 месяцев или 20 000 км пробега на все слесарные работы.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews" class="container">
+    <h2>Отзывы автовладельцев</h2>
+    <p class="sub">Реальные отзывы сохраняются в базу данных SQLite</p>
+    <div class="rev-grid">
+      <div id="reviewsList"></div>
+      <div class="card-box">
+        <h3 style="margin-bottom:14px;">Оставить отзыв</h3>
+        <div class="f-group"><input type="text" id="revAuthor" placeholder="Ваше имя"></div>
+        <div class="f-group"><input type="text" id="revCar" placeholder="Автомобиль (напр. Skoda Octavia)"></div>
+        <div class="f-group"><select id="revRating"><option value="5">★★★★★ Отлично (5/5)</option><option value="4">★★★★☆ Хорошо (4/5)</option></select></div>
+        <div class="f-group"><textarea id="revComment" rows="3" placeholder="Ваш отзыв..."></textarea></div>
+        <button type="button" class="btn" style="width:100%;" onclick="submitReview()">Опубликовать отзыв</button>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contacts">
+    <div class="container footer-grid">
+      <div>
+        <div class="logo" style="margin-bottom:12px;">АВТО<span>ТЕХЦЕНТР</span></div>
+        <p style="color:var(--muted);margin-bottom:12px;">Современный автотехцентр полного цикла. Работаем ежедневно без выходных.</p>
+        <p><b>Адрес:</b> <span id="siteAddress">г. Москва, ул. Автомоторная, д. 14, стр. 2</span></p>
+        <p><b>График работы:</b> Ежедневно с 09:00 до 21:00</p>
+        <p style="margin-top:8px;"><b>Телефон:</b> <span id="sitePhone">+7 (495) 000-00-00</span></p>
+      </div>
+      <div id="mapContainer" style="width:100%; height:240px; border-radius:12px; overflow:hidden; border:1px solid var(--border);"></div>
+    </div>
+  </footer>
+
+  <div id="modalsRoot"></div>
+  <script>
+    document.getElementById('modalsRoot').innerHTML = `
+      <div class="modal-overlay" id="callbackModal">
+        <div class="modal-win">
+          <button class="modal-close" onclick="closeModal('callbackModal')">✕</button>
+          <h3 style="margin-bottom:8px;">Заказать обратный звонок</h3>
+          <p style="color:var(--muted);font-size:0.9rem;margin-bottom:16px;">Мастер-приёмщик перезвонит вам в течение 5 минут.</p>
+          <div class="f-group"><input type="text" id="cbName" placeholder="Ваше имя"></div>
+          <div class="f-group"><input type="tel" id="cbPhone" placeholder="+7 (___) ___-__-__" oninput="maskPhone(this)" maxlength="18"></div>
+          <label class="consent-label"><input type="checkbox" id="cbConsent" checked><span>Согласен с <a href="#" onclick="event.preventDefault();openModal('policyModal')">политикой 152-ФЗ</a></span></label>
+          <button type="button" class="btn" style="width:100%;" onclick="submitCallback()">Жду звонка</button>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="thanksModal">
+        <div class="modal-win" style="text-align:center;">
+          <button class="modal-close" onclick="closeModal('thanksModal')">✕</button>
+          <div style="font-size:2.5rem;margin-bottom:10px;">✅</div>
+          <h3 id="thanksTitle" style="margin-bottom:8px;">Заявка принята!</h3>
+          <p id="thanksText" style="color:var(--muted);font-size:0.95rem;margin-bottom:20px;"></p>
+          <button type="button" class="btn" style="width:100%;" onclick="closeModal('thanksModal')">Отлично</button>
+        </div>
+      </div>
+
+      <div class="modal-overlay" id="policyModal">
+        <div class="modal-win">
+          <button class="modal-close" onclick="closeModal('policyModal')">✕</button>
+          <h3 style="margin-bottom:10px;">Политика конфиденциальности</h3>
+          <p style="color:var(--muted);font-size:0.85rem;line-height:1.6;">Настоящим в соответствии с ФЗ № 152-ФЗ «О персональных данных» пользователь сайта подтверждает согласие на обработку контактных данных исключительно для записи на обслуживание и расчёта стоимости работ. Данные не передаются третьим лицам.</p>
+        </div>
+      </div>
+    `;
+
+    function toggleTheme() { document.body.classList.toggle('dark-theme'); }
+    function openModal(id) { document.getElementById(id).classList.add('active'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+    function maskPhone(input) {
+      let v = input.value.replace(/\D/g, '');
+      if (v.startsWith('7') || v.startsWith('8')) v = v.slice(1);
+      let res = '+7 ';
+      if (v.length > 0) res += '(' + v.substring(0, 3);
+      if (v.length >= 4) res += ') ' + v.substring(3, 6);
+      if (v.length >= 7) res += '-' + v.substring(6, 8);
+      if (v.length >= 9) res += '-' + v.substring(8, 10);
+      input.value = res;
+    }
+
+    function updateMileage() {
+      const km = parseInt(document.getElementById('kmSlider').value);
+      document.getElementById('kmDisplay').textContent = km.toLocaleString('ru-RU') + ' км';
+      const recs = ['Замена масла ДВС и фильтра', 'Проверка тормозной системы'];
+      if (km % 30000 === 0) recs.push('Замена воздушного и салонного фильтров', 'Замена свечей');
+      if (km % 60000 === 0) recs.push('Замена масла в АКПП', 'Замена тормозной жидкости');
+      if (km >= 90000) recs.push('Проверка ремня/цепи ГРМ');
+      document.getElementById('recList').innerHTML = recs.map(r => `<span class="rec-tag">✓ ${r}</span>`).join('');
+    }
+    updateMileage();
+
+    let chosenTime = '09:30', discount = 0, currentCost = 1800;
+    let activePromoCode = 'AVTO15', activeDiscountPct = 15;
+
+    function pickTime(el) {
+      document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
+      el.classList.add('selected');
+      chosenTime = el.textContent;
+    }
+
+    function applyPromo() {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      const msg = document.getElementById('promoMsg');
+      if (code === activePromoCode) {
+        discount = activeDiscountPct / 100;
+        msg.style.color = '#16a34a';
+        msg.textContent = `Промокод применён! Скидка ${activeDiscountPct}%.`;
+      } else {
+        discount = 0;
+        msg.style.color = '#ef4444';
+        msg.textContent = `Неверный промокод. Попробуйте ${activePromoCode}`;
+      }
+      calcAuto();
+    }
+
+    function calcAuto() {
+      const mult = parseFloat(document.getElementById('engineMult').value);
+      let sum = 0;
+      document.querySelectorAll('.work-cb:checked').forEach(cb => sum += parseInt(cb.value));
+      currentCost = Math.round(sum * mult * (1 - discount));
+      document.getElementById('autoTotal').textContent = currentCost.toLocaleString('ru-RU') + ' ₽';
+    }
+    async function submitBooking() {
+      const visit_date = document.getElementById('visitDate').value;
+      const client_name = document.getElementById('clientName').value.trim();
+      const car_info = document.getElementById('carInfo').value.trim();
+      if (!visit_date || !client_name || !car_info) return alert('Пожалуйста, заполните дату, имя и автомобиль.');
+      if (!document.getElementById('autoConsent').checked) return alert('Подтвердите согласие на обработку данных.');
+
+      const works = Array.from(document.querySelectorAll('.work-cb:checked')).map(c => c.dataset.name).join(', ') || 'Осмотр';
+      const res = await fetch('/api/appointments', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ client_name, car_info, visit_date, visit_time: chosenTime, works, total_cost: currentCost, consent: true })
+      });
+      const data = await res.json();
+      if (data.success) {
+        const activeSlot = document.querySelector('.slot.selected');
+        if (activeSlot) {
+          activeSlot.style.opacity = '0.45';
+          activeSlot.style.pointerEvents = 'none';
+          activeSlot.title = 'Это время уже забронировано';
+        }
+        document.getElementById('clientName').value = '';
+        document.getElementById('carInfo').value = '';
+        document.getElementById('thanksTitle').textContent = `Вы записаны! Заказ №${data.orderId}`;
+        document.getElementById('thanksText').textContent = 'Вы можете отслеживать статус ремонта в блоке поиска наверху страницы.';
+        openModal('thanksModal');
+      }
+    }
+
+    async function submitCallback() {
+      const name = document.getElementById('cbName').value.trim();
+      const phone = document.getElementById('cbPhone').value;
+      if (!name || phone.length < 18) return alert('Введите имя и полный номер телефона.');
+      if (!document.getElementById('cbConsent').checked) return alert('Подтвердите согласие с политикой.');
+
+      await fetch('/api/callback', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name, phone, consent: true })
+      });
+      document.getElementById('cbName').value = '';
+      document.getElementById('cbPhone').value = '';
+      closeModal('callbackModal');
+      document.getElementById('thanksTitle').textContent = 'Заявка на звонок принята!';
+      document.getElementById('thanksText').textContent = 'Мастер-приёмщик свяжется с вами в течение 5 минут.';
+      openModal('thanksModal');
+    }
+
+    async function checkStatus() {
+      const id = document.getElementById('trackId').value;
+      const resDiv = document.getElementById('trackResult');
+      if (!id) return;
+      const res = await fetch('/api/status/' + id);
+      if (!res.ok) return resDiv.innerHTML = '<span style="color:#ef4444;">Заказ не найден</span>';
+      const { order } = await res.json();
+      resDiv.innerHTML = `Авто: <b>${order.car_info}</b> (${order.visit_date} в ${order.visit_time})<br>Этап: <b style="color:#16a34a;">${order.stage}</b>`;
+    }
+
+    async function loadReviews() {
+      const res = await fetch('/api/reviews');
+      const list = await res.json();
+      const container = document.getElementById('reviewsList');
+      if (!list.length) {
+        container.innerHTML = '<div class="rev-card"><div class="rev-head"><span>Андрей К. (VW Tiguan)</span><span style="color:#ea580c;">★★★★★</span></div><p>Отличный сервис, записался через сайт на 12:30, приняли без ожидания. Удобно следить за статусом ремонта!</p></div>';
+        return;
+      }
+      container.innerHTML = list.map(r => `<div class="rev-card"><div class="rev-head"><span>${r.author} (${r.car})</span><span style="color:#ea580c;">${'★'.repeat(r.rating)}</span></div><p>${r.comment}</p></div>`).join('');
+    }
+    loadReviews();
+
+    async function submitReview() {
+      const author = document.getElementById('revAuthor').value.trim();
+      const car = document.getElementById('revCar').value.trim();
+      const comment = document.getElementById('revComment').value.trim();
+      if (!author || !car || !comment) return alert('Заполните все поля отзыва.');
+      await fetch('/api/reviews', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ author, car, rating: document.getElementById('revRating').value, comment })
+      });
+      document.getElementById('revAuthor').value = '';
+      document.getElementById('revCar').value = '';
+      document.getElementById('revComment').value = '';
+      loadReviews();
+    }
+
+    const yandexMap = document.createElement('iframe');
+    const domain = 'yandex' + '.ru';
+    yandexMap.src = `https://${domain}/map-widget/v1/?ll=37.519840%2C55.845120&z=15&pt=37.519840,55.845120,pm2rdm`;
+    yandexMap.style.cssText = 'width:100%; height:100%; border:0;';
+    document.getElementById('mapContainer').appendChild(yandexMap);
+
+    async function loadSiteSettings() {
+      const res = await fetch('/api/settings');
+      const cfg = await res.json();
+      if (!cfg.promo_code) return;
+      activePromoCode = cfg.promo_code;
+      activeDiscountPct = cfg.discount_pct;
+      if (document.getElementById('promoBanner')) document.getElementById('promoBanner').textContent = cfg.promo_banner;
+      if (document.getElementById('siteAddress')) document.getElementById('siteAddress').textContent = cfg.address;
+      if (document.getElementById('sitePhone')) document.getElementById('sitePhone').textContent = cfg.phone;
+      document.getElementById('promoInput').placeholder = `Промокод (${activePromoCode})`;
+    }
+    loadSiteSettings();
+
+    const todayStr = new Date().toISOString().split('T')[0];
+    const dateInput = document.getElementById('visitDate');
+    dateInput.min = todayStr;
+    dateInput.value = todayStr;
+  </script>
+</body>
+</html>

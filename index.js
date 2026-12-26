@@ -11,9 +11,11 @@ const ADMIN_PASS = process.env.ADMIN_PASS || '1234';
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Создаём папку data, если её нет, чтобы SQLite хранился отдельно
-if (!fs.existsSync('./data')) fs.mkdirSync('./data');
-const db = new sqlite3.Database('./data/database.sqlite');
+// На Amvera постоянный диск монтируется в /data, локально используем ./data
+const dataDir = process.env.AMVERA ? '/data' : './data';
+if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+const db = new sqlite3.Database(path.join(dataDir, 'database.sqlite'));
+
 
 db.serialize(() => {
   db.run(`CREATE TABLE IF NOT EXISTS auto_orders (
