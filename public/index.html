@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Автотехцентр — Онлайн-запись за 1 минуту</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔧</text></svg>">
   <style>
     html { scroll-behavior: smooth; }
     :root { --primary:#ea580c; --primary-hover:#c2410c; --bg:#f8fafc; --surface:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; --hero-bg:linear-gradient(135deg,#ffffff 0%,#fff7ed 100%); }
@@ -21,6 +21,7 @@
     .nav-menu a:hover { color:var(--primary); }
     .btn { display:inline-block; background:var(--primary); color:#fff; padding:11px 22px; border-radius:8px; font-weight:700; text-decoration:none; border:none; cursor:pointer; font-size:0.95rem; transition:0.2s; }
     .btn:hover { background:var(--primary-hover); }
+    .btn:disabled { opacity:0.6; cursor:not-allowed; }
     .btn-ghost { background:var(--bg); border:1px solid var(--border); color:var(--text); padding:8px 14px; border-radius:8px; cursor:pointer; font-size:0.88rem; font-weight:600; }
     .btn-ghost:hover { border-color:var(--primary); }
     .burger-btn { display:none; }
@@ -35,7 +36,7 @@
     .hero p { color:var(--muted); font-size:1.05rem; margin-bottom:24px; }
     .card-box { background:var(--surface); border:1px solid var(--border); padding:24px; border-radius:16px; box-shadow:0 8px 20px rgba(0,0,0,0.04); }
     .tracker-row { display:flex; gap:8px; margin-top:12px; }
-    .tracker-row input { flex:1; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); }
+    .tracker-row input { flex:1; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); min-width:0; }
     .tracker-res { margin-top:12px; font-size:0.9rem; }
     section { padding:54px 0; }
     h2 { font-size:1.85rem; text-align:center; margin-bottom:8px; }
@@ -118,9 +119,10 @@
 
       <div class="card-box">
         <h3>🔍 Статус вашего автомобиля</h3>
-        <p style="font-size:0.85rem;color:var(--muted);">Введите номер заказ-наряда (например, <b>1</b> после записи):</p>
+        <p style="font-size:0.85rem;color:var(--muted);">Введите номер заказ-наряда и PIN-код из чека при записи:</p>
         <div class="tracker-row">
           <input type="number" id="trackId" placeholder="№ заказа">
+          <input type="text" id="trackPin" placeholder="PIN" maxlength="4" style="max-width:85px;">
           <button class="btn" style="padding:10px 16px;" onclick="checkStatus()">Найти</button>
         </div>
         <div class="tracker-res" id="trackResult"></div>
@@ -194,13 +196,14 @@
 
         <div>
           <div class="f-group"><label>Дата визита</label><input type="date" id="visitDate"></div>
-                    <div class="f-group"><label>Ваше имя</label><input type="text" id="clientName"></div>
+          <div class="f-group"><label>Ваше имя</label><input type="text" id="clientName"></div>
+          <div class="f-group"><label>Ваш телефон</label><input type="tel" id="clientPhone" placeholder="+7 (___) ___-__-__" oninput="maskPhone(this)" maxlength="18"></div>
           <div class="f-group"><label>Автомобиль и госномер</label><input type="text" id="carInfo"></div>
           <label class="consent-label">
-            <input type="checkbox" id="autoConsent" checked>
+            <input type="checkbox" id="autoConsent">
             <span>Согласен с <a href="#" onclick="event.preventDefault();openModal('policyModal')">политикой обработки персональных данных (152-ФЗ)</a></span>
           </label>
-          <button type="button" class="btn" style="width:100%;" onclick="submitBooking()">Забронировать время</button>
+          <button type="button" id="bookSubmitBtn" class="btn" style="width:100%;" onclick="submitBooking()">Забронировать время</button>
         </div>
       </div>
     </div>
@@ -243,16 +246,16 @@
 
   <section id="reviews" class="container">
     <h2>Отзывы автовладельцев</h2>
-    <p class="sub">Реальные отзывы сохраняются в базу данных SQLite</p>
+    <p class="sub">Проверенные отзывы наших клиентов</p>
     <div class="rev-grid">
       <div id="reviewsList"></div>
       <div class="card-box">
         <h3 style="margin-bottom:14px;">Оставить отзыв</h3>
         <div class="f-group"><input type="text" id="revAuthor" placeholder="Ваше имя"></div>
-        <div class="f-group"><input type="text" id="revCar" placeholder="Автомобиль (напр. Skoda Octavia)"></div>
+        <div class="f-group"><input type="text" id="revCar" placeholder="Автомобиль"></div>
         <div class="f-group"><select id="revRating"><option value="5">★★★★★ Отлично (5/5)</option><option value="4">★★★★☆ Хорошо (4/5)</option></select></div>
         <div class="f-group"><textarea id="revComment" rows="3" placeholder="Ваш отзыв..."></textarea></div>
-        <button type="button" class="btn" style="width:100%;" onclick="submitReview()">Опубликовать отзыв</button>
+        <button type="button" id="revSubmitBtn" class="btn" style="width:100%;" onclick="submitReview()">Отправить отзыв</button>
       </div>
     </div>
   </section>
@@ -285,8 +288,8 @@
           <p style="color:var(--muted);font-size:0.9rem;margin-bottom:16px;">Мастер-приёмщик перезвонит вам в течение 5 минут.</p>
           <div class="f-group"><input type="text" id="cbName" placeholder="Ваше имя"></div>
           <div class="f-group"><input type="tel" id="cbPhone" placeholder="+7 (___) ___-__-__" oninput="maskPhone(this)" maxlength="18"></div>
-          <label class="consent-label"><input type="checkbox" id="cbConsent" checked><span>Согласен с <a href="#" onclick="event.preventDefault();openModal('policyModal')">политикой 152-ФЗ</a></span></label>
-          <button type="button" class="btn" style="width:100%;" onclick="submitCallback()">Жду звонка</button>
+          <label class="consent-label"><input type="checkbox" id="cbConsent"><span>Согласен с <a href="#" onclick="event.preventDefault();openModal('policyModal')">политикой 152-ФЗ</a></span></label>
+          <button type="button" id="cbSubmitBtn" class="btn" style="width:100%;" onclick="submitCallback()">Жду звонка</button>
         </div>
       </div>
 
@@ -339,9 +342,10 @@
     let activePromoCode = 'AVTO15', activeDiscountPct = 15;
 
     function pickTime(el) {
+      if (el.style.pointerEvents === 'none') return;
       document.querySelectorAll('.slot').forEach(s => s.classList.remove('selected'));
       el.classList.add('selected');
-      chosenTime = el.textContent;
+      chosenTime = el.textContent.trim();
     }
 
     function applyPromo() {
@@ -369,28 +373,35 @@
     async function submitBooking() {
       const visit_date = document.getElementById('visitDate').value;
       const client_name = document.getElementById('clientName').value.trim();
+      const client_phone = document.getElementById('clientPhone').value.trim();
       const car_info = document.getElementById('carInfo').value.trim();
-      if (!visit_date || !client_name || !car_info) return alert('Пожалуйста, заполните дату, имя и автомобиль.');
+      if (!visit_date || !client_name || client_phone.length < 18 || !car_info) return alert('Заполните дату, имя, полный номер телефона и автомобиль.');
       if (!document.getElementById('autoConsent').checked) return alert('Подтвердите согласие на обработку данных.');
 
-      const works = Array.from(document.querySelectorAll('.work-cb:checked')).map(c => c.dataset.name).join(', ') || 'Осмотр';
-      const res = await fetch('/api/appointments', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ client_name, car_info, visit_date, visit_time: chosenTime, works, total_cost: currentCost, consent: true })
-      });
-      const data = await res.json();
-      if (data.success) {
-        const activeSlot = document.querySelector('.slot.selected');
-        if (activeSlot) {
-          activeSlot.style.opacity = '0.45';
-          activeSlot.style.pointerEvents = 'none';
-          activeSlot.title = 'Это время уже забронировано';
-        }
+      const btn = document.getElementById('bookSubmitBtn');
+      btn.disabled = true; btn.textContent = 'Бронируем...';
+
+      const selected_works = Array.from(document.querySelectorAll('.work-cb:checked')).map(c => c.dataset.name);
+      const engine_mult = document.getElementById('engineMult').value;
+      const promo_code = document.getElementById('promoInput').value.trim();
+
+      try {
+        const res = await fetch('/api/appointments', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ client_name, client_phone, car_info, visit_date, visit_time: chosenTime, selected_works, engine_mult, promo_code, consent: true })
+        });
+        const data = await res.json();
+        if (!res.ok) { await loadBusySlots(); return alert(data.error || 'Ошибка при записи.'); }
+
         document.getElementById('clientName').value = '';
+        document.getElementById('clientPhone').value = '';
         document.getElementById('carInfo').value = '';
-        document.getElementById('thanksTitle').textContent = `Вы записаны! Заказ №${data.orderId}`;
-        document.getElementById('thanksText').textContent = 'Вы можете отслеживать статус ремонта в блоке поиска наверху страницы.';
+        await loadBusySlots();
+        document.getElementById('thanksTitle').textContent = `Запись №${data.orderId} (PIN: ${data.pin})`;
+        document.getElementById('thanksText').textContent = `Итого к оплате: ${data.finalCost.toLocaleString('ru-RU')} ₽. Запомните номер заказа и PIN-код для проверки статуса ремонта.`;
         openModal('thanksModal');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Забронировать время';
       }
     }
 
@@ -400,26 +411,37 @@
       if (!name || phone.length < 18) return alert('Введите имя и полный номер телефона.');
       if (!document.getElementById('cbConsent').checked) return alert('Подтвердите согласие с политикой.');
 
-      await fetch('/api/callback', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone, consent: true })
-      });
-      document.getElementById('cbName').value = '';
-      document.getElementById('cbPhone').value = '';
-      closeModal('callbackModal');
-      document.getElementById('thanksTitle').textContent = 'Заявка на звонок принята!';
-      document.getElementById('thanksText').textContent = 'Мастер-приёмщик свяжется с вами в течение 5 минут.';
-      openModal('thanksModal');
+      const btn = document.getElementById('cbSubmitBtn');
+      btn.disabled = true; btn.textContent = 'Отправка...';
+
+      try {
+        const res = await fetch('/api/callback', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, phone, consent: true })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.error || 'Ошибка отправки.');
+
+        document.getElementById('cbName').value = '';
+        document.getElementById('cbPhone').value = '';
+        closeModal('callbackModal');
+        document.getElementById('thanksTitle').textContent = 'Заявка на звонок принята!';
+        document.getElementById('thanksText').textContent = 'Мастер-приёмщик свяжется с вами в течение 5 минут.';
+        openModal('thanksModal');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Жду звонка';
+      }
     }
 
     async function checkStatus() {
       const id = document.getElementById('trackId').value;
+      const pin = document.getElementById('trackPin').value.trim();
       const resDiv = document.getElementById('trackResult');
-      if (!id) return;
-      const res = await fetch('/api/status/' + id);
-      if (!res.ok) return resDiv.innerHTML = '<span style="color:#ef4444;">Заказ не найден</span>';
-      const { order } = await res.json();
-      resDiv.innerHTML = `Авто: <b>${order.car_info}</b> (${order.visit_date} в ${order.visit_time})<br>Этап: <b style="color:#16a34a;">${order.stage}</b>`;
+      if (!id || !pin) return resDiv.innerHTML = '<span style="color:#ef4444;">Введите № заказа и PIN</span>';
+      const res = await fetch(`/api/status/${id}?pin=${encodeURIComponent(pin)}`);
+      const data = await res.json();
+      if (!res.ok) return resDiv.innerHTML = `<span style="color:#ef4444;">${data.error || 'Не найдено'}</span>`;
+      resDiv.innerHTML = `Авто: <b>${data.order.car_info}</b> (${data.order.visit_date} в ${data.order.visit_time})<br>Этап: <b style="color:#16a34a;">${data.order.stage}</b>`;
     }
 
     async function loadReviews() {
@@ -439,14 +461,27 @@
       const car = document.getElementById('revCar').value.trim();
       const comment = document.getElementById('revComment').value.trim();
       if (!author || !car || !comment) return alert('Заполните все поля отзыва.');
-      await fetch('/api/reviews', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ author, car, rating: document.getElementById('revRating').value, comment })
-      });
-      document.getElementById('revAuthor').value = '';
-      document.getElementById('revCar').value = '';
-      document.getElementById('revComment').value = '';
-      loadReviews();
+
+      const btn = document.getElementById('revSubmitBtn');
+      btn.disabled = true; btn.textContent = 'Отправка...';
+
+      try {
+        const res = await fetch('/api/reviews', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ author, car, rating: document.getElementById('revRating').value, comment })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.error || 'Ошибка отправки отзыва.');
+
+        document.getElementById('revAuthor').value = '';
+        document.getElementById('revCar').value = '';
+        document.getElementById('revComment').value = '';
+        document.getElementById('thanksTitle').textContent = 'Спасибо за отзыв!';
+        document.getElementById('thanksText').textContent = 'Отзыв отправлен на модерацию и появится на сайте после проверки администратором.';
+        openModal('thanksModal');
+      } finally {
+        btn.disabled = false; btn.textContent = 'Отправить отзыв';
+      }
     }
 
     const yandexMap = document.createElement('iframe');
@@ -468,10 +503,42 @@
     }
     loadSiteSettings();
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const nowLocal = new Date(Date.now() - new Date().getTimezoneOffset() * 60000);
+    const todayStr = nowLocal.toISOString().split('T')[0];
     const dateInput = document.getElementById('visitDate');
     dateInput.min = todayStr;
     dateInput.value = todayStr;
+
+    async function loadBusySlots() {
+      const date = dateInput.value;
+      if (!date) return;
+      const res = await fetch('/api/busy-slots?date=' + date);
+      const busy = await res.json();
+
+      const now = new Date();
+      const isToday = (date === todayStr);
+      const curMinutes = now.getHours() * 60 + now.getMinutes();
+
+      document.querySelectorAll('.slot').forEach(slot => {
+        const timeText = slot.textContent.trim();
+        const [h, m] = timeText.split(':').map(Number);
+        const isPast = isToday && ((h * 60 + m) <= curMinutes + 30);
+        const isBusy = busy.includes(timeText) || isPast;
+
+        slot.style.opacity = isBusy ? '0.4' : '1';
+        slot.style.pointerEvents = isBusy ? 'none' : 'auto';
+        slot.title = isPast ? 'Это время на сегодня уже прошло' : (busy.includes(timeText) ? 'Это время уже занято' : '');
+        if (isBusy) slot.classList.remove('selected');
+      });
+
+      if (!document.querySelector('.slot.selected')) {
+        const free = Array.from(document.querySelectorAll('.slot')).find(s => s.style.pointerEvents !== 'none');
+        if (free) { free.classList.add('selected'); chosenTime = free.textContent.trim(); }
+      }
+    }
+
+    dateInput.addEventListener('change', loadBusySlots);
+    loadBusySlots();
 
     document.querySelectorAll('.nav-menu a').forEach(link => {
       link.addEventListener('click', () => document.querySelector('.nav-menu').classList.remove('open'));
